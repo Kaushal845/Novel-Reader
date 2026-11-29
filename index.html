@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phoenix Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+/* ===== THEME — edit these to match the colors of the original site ===== */
+:root, [data-theme="dark"] {
+  --bg: #121212;
+  --bg-2: #121212;
+  --surface: #121212;
+  --surface-2: #121212;
+  --border: #3c2a27;
+  --text: #f4ebe6;
+  --muted: #a8948d;
+  --accent: #ff6b2c;
+  --accent-2: #ffb347;
+  --accent-ink: #1a0b05;
+  --danger: #ff5c5c;
+  --shadow: 0 10px 30px rgba(0,0,0,.45);
+}
+[data-theme="light"] {
+  --bg: #fbf6f1;
+  --bg-2: #f3e9e0;
+  --surface: #ffffff;
+  --surface-2: #f6ece4;
+  --border: #e6d6ca;
+  --text: #2a1a15;
+  --muted: #7d665c;
+  --accent: #d9480f;
+  --accent-2: #f08c00;
+  --accent-ink: #ffffff;
+  --danger: #c92a2a;
+  --shadow: 0 10px 30px rgba(80,40,20,.15);
+}
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+[data-theme="light"] { color-scheme: light; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+h1, h2, h3, .serif { font-family: Georgia, "Times New Roman", serif; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.hidden { display: none !important; }
+
+/* ===== Header ===== */
+header.top {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+}
+.top-inner {
+  max-width: 1280px; margin: 0 auto; padding: 12px 20px;
+  display: flex; align-items: center; gap: 20px;
+}
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; text-decoration: none; color: var(--text); }
+.logo svg { width: 28px; height: 28px; }
+.logo span em { font-style: normal; color: var(--accent); }
+nav.tabs { display: flex; gap: 4px; }
+nav.tabs button {
+  background: none; border: 0; padding: 8px 14px; border-radius: 999px; color: var(--muted);
+}
+nav.tabs button:hover { color: var(--text); }
+nav.tabs button.active { background: var(--surface); color: var(--accent); font-weight: 600; }
+.spacer { flex: 1; }
+.search {
+  display: flex; align-items: center; gap: 8px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 999px; padding: 0 14px; width: min(320px, 100%);
+}
+.search:focus-within { border-color: var(--accent); }
+.search input { flex: 1; background: none; border: 0; color: var(--text); padding: 9px 0; outline: none; min-width: 0; }
+.icon-btn {
+  width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--surface); border: 1px solid var(--border);
+}
+.icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+.icon-btn svg { width: 18px; height: 18px; }
+
+/* ===== Layout ===== */
+main { max-width: 1280px; margin: 0 auto; padding: 24px 20px 80px; }
+.hero {
+  border-radius: 20px; padding: 36px 32px; margin-bottom: 28px;
+  background:
+    radial-gradient(600px 240px at 90% 0%, color-mix(in srgb, var(--accent) 35%, transparent), transparent),
+    linear-gradient(135deg, var(--surface), var(--bg-2));
+  border: 1px solid var(--border);
+}
+.hero h1 { margin: 0 0 6px; font-size: clamp(26px, 4vw, 40px); }
+.hero p { margin: 0; color: var(--muted); max-width: 560px; }
+.section-title { display: flex; align-items: baseline; gap: 12px; margin: 28px 0 14px; }
+.section-title h2 { margin: 0; font-size: 22px; }
+.section-title small { color: var(--muted); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 18px; }
+.chip {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+  padding: 6px 14px; color: var(--muted); font-size: 14px;
+}
+.chip:hover { color: var(--text); border-color: var(--muted); }
+.chip.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+select {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 999px; padding: 7px 12px; font: inherit;
+}
+
+/* ===== Cards ===== */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 22px 18px; }
+.card { cursor: pointer; position: relative; }
+.cover {
+  position: relative; aspect-ratio: 2/3; border-radius: 10px; overflow: hidden;
+  background: var(--surface-2); border: 1px solid var(--border);
+  transition: transform .18s, box-shadow .18s, border-color .18s;
+}
+.card:hover .cover, .card:focus-visible .cover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--accent); }
+.cover img { width: 100%; height: 100%; object-fit: cover; display: block; background: #fff; }
+.cover .fallback {
+  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 14px; font-family: Georgia, serif; font-weight: 700; font-size: 16px; line-height: 1.25;
+  background: linear-gradient(160deg, var(--accent), #5a1a0a 85%); color: #fff;
+}
+.cover .progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(0,0,0,.4); }
+.cover .progress i { display: block; height: 100%; background: var(--accent-2); }
+.badge {
+  position: absolute; top: 8px; left: 8px; background: var(--accent); color: var(--accent-ink);
+  font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+}
+.fav {
+  position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border-radius: 50%;
+  border: 0; background: rgba(0,0,0,.55); color: #fff; display: grid; place-items: center;
+  opacity: 0; transition: opacity .15s;
+}
+.card:hover .fav, .fav.on, .card:focus-within .fav { opacity: 1; }
+.fav.on { color: var(--accent-2); }
+.fav svg { width: 17px; height: 17px; }
+.card h3 { margin: 10px 0 2px; font-size: 15px; line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card .meta { color: var(--muted); font-size: 13px; }
+
+.row { display: flex; gap: 18px; overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x proximity; }
+.row .card { flex: 0 0 168px; scroll-snap-align: start; }
+
+.empty { text-align: center; color: var(--muted); padding: 70px 20px; }
+.empty code { background: var(--surface); padding: 2px 8px; border-radius: 6px; color: var(--accent-2); word-break: break-all; }
+
+/* ===== Buttons ===== */
+.btn {
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 18px; font-weight: 600; text-decoration: none; color: var(--text); display: inline-flex; gap: 8px; align-items: center;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border: 0; color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+
+/* ===== Detail modal ===== */
+.modal { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.65); display: grid; place-items: center; padding: 20px; }
+.sheet {
+  background: var(--bg-2); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow);
+  width: min(760px, 100%); max-height: 90vh; overflow: auto; display: grid; grid-template-columns: 230px 1fr; gap: 26px; padding: 26px; position: relative;
+}
+.sheet .cover { cursor: default; }
+.sheet .cover:hover { transform: none; }
+.sheet h2 { margin: 0 0 6px; font-size: 26px; }
+.sheet dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 16px 0 22px; }
+.sheet dt { color: var(--muted); }
+.sheet dd { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.close { position: absolute; top: 12px; right: 12px; }
+@media (max-width: 640px) { .sheet { grid-template-columns: 1fr; } .sheet .cover { max-width: 200px; } nav.tabs { display: none; } .top-inner { gap: 10px; } .logo span { display: none; } }
+
+/* ===== Reader ===== */
+#reader { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: #2a2a2a; }
+#reader[data-mode="light"] { background: #e9e6e2; }
+#reader[data-mode="sepia"] { background: #d8c9a8; }
+#reader[data-mode="dark"] { background: #121212; }
+#reader[data-mode="dark"] .r-bar,
+#reader[data-mode="dark"] #settings,
+#reader[data-mode="dark"] .r-bar .icon-btn,
+#reader[data-mode="dark"] .r-bar input[type=number],
+#reader[data-mode="dark"] .seg button:not(.active),
+#reader[data-mode="dark"] #settings .fonts button,
+#reader[data-mode="dark"] #settings .stepper button { background: #121212; }
+#reader.toolbar-hidden .r-bar { display: none; }
+#showBar { display: none; position: absolute; top: 10px; right: 14px; z-index: 6; font-family: Georgia, serif; font-weight: 700; }
+#reader.toolbar-hidden #showBar { display: grid; }
+#reader[data-mode="dark"] #showBar { background: #121212; }
+#reader[data-mode="sepia"] canvas { filter: sepia(.55) contrast(.95); }
+#reader[data-mode="dark"] canvas { filter: invert(.9) hue-rotate(180deg) contrast(.95); }
+.r-bar {
+  display: flex; align-items: center; gap: 10px; padding: 8px 14px;
+  background: var(--bg); border-bottom: 1px solid var(--border); color: var(--text);
+}
+.r-title { font-family: Georgia, serif; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+.r-bar input[type=number] {
+  width: 64px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px; text-align: center;
+}
+.r-bar .sep { color: var(--muted); }
+.seg { display: flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.seg button { background: var(--surface); border: 0; padding: 6px 12px; font-size: 13px; color: var(--muted); }
+.seg button.active { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+#pages { flex: 1; overflow: auto; padding: 18px 0 60px; scroll-behavior: auto; }
+.page { margin: 0 auto 14px; background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.35); position: relative; }
+.page canvas { display: block; width: 100%; height: 100%; }
+.page .num { position: absolute; inset: 0; display: grid; place-items: center; color: #aaa; font-size: 14px; pointer-events: none; }
+#loading { position: absolute; inset: 56px 0 0; display: grid; place-items: center; color: #ddd; pointer-events: none; }
+
+
+/* ===== Text (reflow) reader ===== */
+#reader[data-view="text"][data-mode="light"] { background: #faf6ee; }
+#reader[data-view="text"][data-mode="sepia"] { background: #f1e5c8; }
+#reader[data-view="text"][data-mode="dark"] { background: #121212; }
+#reader[data-mode="light"] #text { color: #26211c; }
+#reader[data-mode="sepia"] #text { color: #3b2f1e; }
+#reader[data-mode="dark"] #text { color: #acacac; }
+#reader[data-view="text"][data-mode="dark"] #text { background: #1b1b1b; }
+#text { flex: 1; overflow: auto; outline: none; }
+#tInner {
+  max-width: var(--w, 930px); margin: 0 auto; padding: 48px 28px 140px;
+  font-family: var(--ff, 'Nunito Sans', sans-serif); font-size: var(--fs, 18px); line-height: var(--lh, 1.6);
+  text-align: var(--al, left); hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word;
+}
+#reader[data-view="text"][data-mode="dark"] #tInner { padding: 20px 40px 40px; }
+#reader[data-view="text"][data-mode="dark"] #tInner p { color: #adadad; }
+#tInner p { margin: 0 0 20px; }
+#tInner h2 { text-align: center; font-size: 1.45em; line-height: 1.3; margin: 2.4em 0 1.2em; font-weight: 700; }
+#tInner .t-end { text-align: center; color: var(--muted); margin: 3em 0 1em; }
+#tInner .t-more { text-align: center; opacity: .6; padding: 20px; font-size: .8em; }
+#reader[data-view="text"] .pdfonly, #reader[data-view="pdf"] .textonly { display: none !important; }
+#settings {
+  position: absolute; top: 58px; right: 14px; z-index: 5; width: min(360px, calc(100% - 28px));
+  background: var(--bg-2); color: var(--text); border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: var(--shadow); padding: 16px; max-height: calc(100vh - 140px); overflow: auto;
+}
+.s-row { margin-bottom: 14px; }
+.s-row > label { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+.s-row input[type=range] { width: 100%; accent-color: var(--accent); }
+.fonts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.fonts button { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-size: 15px; }
+.fonts button.active { border-color: var(--accent); color: var(--accent); background: var(--surface-2); }
+.stepper { display: flex; gap: 10px; align-items: center; }
+.stepper button { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; font-weight: 700; }
+.stepper input { flex: 1; }
+.s-row .seg { width: 100%; }
+.s-row .seg button { flex: 1; }
+@media (max-width: 640px) { .r-bar .seg#views { display: none; } }
+
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--surface-2); border: 1px solid var(--border);
+  padding: 10px 18px; border-radius: 999px; z-index: 80; box-shadow: var(--shadow); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <a class="logo" href="#" id="home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff6b2c"/><stop offset="1" stop-color="#ffc857"/></linearGradient></defs>
+        <path fill="url(#g)" d="M16 2c1 5 6 7 6 13 0 2-.7 3.6-1.8 4.8C22.5 18.700 25 16 25 12c3 3 5 6.500 5 10 0 5.500-6 8-14 8S2 27.500 2 22c0-3.500 2-7 5-10 0 4 2.500 6.700 4.800 7.800C10.700 18.600 10 17 10 15c0-6 5-8 6-13Z"/></svg>
+      <span>Phoenix<em>Library</em></span>
+    </a>
+    <nav class="tabs" id="tabs">
+      <button data-view="all" class="active">Library</button>
+      <button data-view="reading">Reading</button>
+      <button data-view="fav">Bookmarks</button>
+    </nav>
+    <div class="spacer"></div>
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></svg>
+      <input id="q" type="search" placeholder="Search novels…" aria-label="Search novels">
+    </label>
+    <button class="icon-btn" id="rescan" title="Rescan folder" aria-label="Rescan folder">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.700M21 4v5h-5"/></svg>
+    </button>
+    <button class="icon-btn" id="theme" title="Toggle theme" aria-label="Toggle theme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.800A9 9 0 1 1 11.200 3a7 7 0 0 0 9.800 9.800Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="hero">
+    <h1>Rise into your next story.</h1>
+    <p id="heroText">Your personal collection of novels, ready to read.</p>
+  </section>
+
+  <div id="continueWrap" class="hidden">
+    <div class="section-title"><h2>Continue reading</h2></div>
+    <div class="row" id="continueRow"></div>
+  </div>
+
+  <div class="section-title"><h2 id="listTitle">All novels</h2><small id="count"></small></div>
+  <div class="toolbar">
+    <div id="chips" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    <div class="spacer"></div>
+    <select id="sort" aria-label="Sort">
+      <option value="title">Title A–Z</option>
+      <option value="recent">Recently added</option>
+      <option value="read">Recently read</option>
+      <option value="size">Largest first</option>
+    </select>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty hidden" id="empty"></div>
+</main>
+
+<div class="modal hidden" id="modal" role="dialog" aria-modal="true"></div>
+
+<div id="reader" class="hidden" data-mode="light" data-view="text">
+  <div class="r-bar">
+    <button class="icon-btn" id="rBack" aria-label="Back to library" title="Back (Esc)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="r-title" id="rTitle"></div>
+    <input type="number" id="rPage" min="1" aria-label="Page"><span class="sep">/ <span id="rTotal">–</span></span>
+    <div class="seg" id="views">
+      <button data-v="text">Text</button><button data-v="pdf">Original</button>
+    </div>
+    <button class="icon-btn" id="aaBtn" aria-label="Reading settings" title="Reading settings" style="font-family:Georgia,serif;font-weight:700">Aa</button>
+    <button class="icon-btn" id="rFav" aria-label="Bookmark">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>
+    </button>
+  </div>
+  <button class="icon-btn" id="showBar" aria-label="Show reader toolbar and settings" title="Show reader toolbar and settings">Aa</button>
+  <div id="text" class="hidden" tabindex="0"><div id="tInner" lang="en"><div id="tSentinel"></div></div></div>
+  <div id="pages" class="hidden"></div>
+  <div id="settings" class="hidden" role="dialog" aria-label="Reading settings">
+    <div class="s-row textonly"><label>Font</label><div class="fonts" id="fontList"></div></div>
+    <div class="s-row textonly"><label>Font size <b id="fsVal"></b></label>
+      <div class="stepper"><button id="fsDown" aria-label="Smaller">A−</button><input type="range" id="fsRange" min="14" max="40" step="1"><button id="fsUp" aria-label="Larger">A+</button></div></div>
+    <div class="s-row textonly"><label>Line spacing</label><input type="range" id="lhRange" min="1.3" max="2.4" step="0.1"></div>
+    <div class="s-row textonly"><label>Text width</label><input type="range" id="wRange" min="420" max="1100" step="10"></div>
+    <div class="s-row textonly"><label>Alignment</label><div class="seg" id="alSeg"><button data-al="left">Left</button><button data-al="justify">Justified</button></div></div>
+    <div class="s-row pdfonly"><label>Zoom</label><div class="seg zoom"><button id="zOut" aria-label="Zoom out">−</button><button id="zVal" disabled>100%</button><button id="zIn" aria-label="Zoom in">+</button></div></div>
+    <div class="s-row"><label>Theme</label><div class="seg" id="modes"><button data-m="light">Light</button><button data-m="sepia">Sepia</button><button data-m="dark">Dark</button></div></div>
+    <button class="btn textonly" id="tsReset" style="width:100%;justify-content:center">Reset to defaults</button>
+  </div>
+  <div id="loading">Opening book…</div>
+</div>
+
+<script src="/config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+(() => {
+  if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const $ = (s, r = document) => r.querySelector(s);
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+
+  let books = [], root = "";
+  let favs = new Set(store.get("pl:fav", []));
+  let progress = store.get("pl:progress", {});   // id -> {page,total,ts}
+  let meta = store.get("pl:meta", {});           // id -> {pages}
+  const S = { view: "all", cat: "All", q: "", sort: "title" };
+
+  /* ---------- theme ---------- */
+  const setTheme = t => { document.documentElement.dataset.theme = t; store.set("pl:theme", t); };
+  setTheme(store.get("pl:theme", "dark"));
+  $("#theme").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+
+  /* ---------- helpers ---------- */
+  const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmtSize = b => b > 1e6 ? (b / 1e6).toFixed(1) + " MB" : Math.round(b / 1e3) + " KB";
+  const PDF_BASE = window.PDF_BASE || "/pdf/";
+  const LIBRARY_URL = window.LIBRARY_URL || "/api/novels";
+  const pdfUrl = b => b.url || (PDF_BASE + b.id.split("/").map(encodeURIComponent).join("/"));
+  const toast = msg => { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 1800); };
+  const pct = b => { const p = progress[b.id]; return p && p.total ? Math.min(100, Math.round(p.page / p.total * 100)) : 0; };
+  const ICON_BM = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>';
+
+  /* ---------- data ---------- */
+  async function load() {
+    const [r, stateResponse] = await Promise.all([fetch(LIBRARY_URL, { cache: "no-store" }), fetch("/api/state", { cache: "no-store" })]);
+    if (!r.ok || !stateResponse.ok) throw new Error("Could not load library or reading state");
+    const [j, state] = await Promise.all([r.json(), stateResponse.json()]);
+    books = j.books; root = j.root;
+    if (state && state.books && typeof state.books === "object") {
+      books.forEach(book => {
+        const saved = state.books[book.id];
+        if (saved && Number.isInteger(saved.page) && Number.isInteger(saved.total)) {
+          progress[book.id] = saved;
+        }
+      });
+      store.set("pl:progress", progress);
+    }
+    render();
+  }
+
+  /* ---------- covers (rendered from page 1 of each PDF) ---------- */
+  const coverQ = []; let coverActive = 0;
+  function requestCover(b, img, fb) {
+    const cached = store.get("pl:cover:" + b.id + ":" + b.added, null);
+    if (cached) { img.src = cached; fb.remove(); return; }
+    coverQ.push({ b, img, fb }); pump();
+  }
+  function pump() {
+    while (coverActive < 2 && coverQ.length) {
+      const job = coverQ.shift(); coverActive++;
+      makeCover(job).catch(() => {}).finally(() => { coverActive--; pump(); });
+    }
+  }
+  async function makeCover({ b, img, fb }) {
+    const doc = await pdfjsLib.getDocument(pdfUrl(b)).promise;
+    meta[b.id] = { pages: doc.numPages }; store.set("pl:meta", meta);
+    const page = await doc.getPage(1);
+    const vp0 = page.getViewport({ scale: 1 });
+    const vp = page.getViewport({ scale: 260 / vp0.width });
+    const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+    await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+    const url = c.toDataURL("image/jpeg", .6);
+    store.set("pl:cover:" + b.id + ":" + b.added, url);
+    img.src = url; fb.remove(); doc.destroy();
+    document.querySelectorAll(`[data-pages="${CSS.escape(b.id)}"]`).forEach(e => e.textContent = doc.numPages ? meta[b.id].pages + " pages" : "");
+  }
+
+  /* ---------- rendering the library ---------- */
+  function cardHTML(b) {
+    const p = pct(b), m = meta[b.id];
+    return `<article class="card" tabindex="0" data-id="${esc(b.id)}" aria-label="${esc(b.title)}">
+      <div class="cover">
+        <img alt="" hidden><div class="fallback">${esc(b.title)}</div>
+        ${p ? `<span class="badge">${p >= 98 ? "Finished" : p + "%"}</span><div class="progress"><i style="width:${p}%"></i></div>` : ""}
+        <button class="fav ${favs.has(b.id) ? "on" : ""}" data-fav="${esc(b.id)}" aria-label="Bookmark">${ICON_BM}</button>
+      </div>
+      <h3>${esc(b.title)}</h3>
+      <div class="meta">${esc(b.category)} · <span data-pages="${esc(b.id)}">${m ? m.pages + " pages" : fmtSize(b.size)}</span></div>
+    </article>`;
+  }
+  function hydrate(root_) {
+    root_.querySelectorAll(".card").forEach(card => {
+      const b = books.find(x => x.id === card.dataset.id);
+      const img = $("img", card), fb = $(".fallback", card);
+      img.hidden = false;
+      img.onerror = () => { img.hidden = true; };
+      requestCoverLazy(b, img, fb, card);
+    });
+  }
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { io.unobserve(e.target); e.target._go && e.target._go(); }
+  }), { rootMargin: "300px" });
+  function requestCoverLazy(b, img, fb, card) { card._go = () => requestCover(b, img, fb); io.observe(card); }
+
+  function filtered() {
+    let list = books.slice();
+    if (S.view === "fav") list = list.filter(b => favs.has(b.id));
+    if (S.view === "reading") list = list.filter(b => progress[b.id] && pct(b) < 98);
+    if (S.cat !== "All") list = list.filter(b => b.category === S.cat);
+    if (S.q) { const q = S.q.toLowerCase(); list = list.filter(b => (b.title + " " + b.category).toLowerCase().includes(q)); }
+    const by = {
+      title: (a, b) => a.title.localeCompare(b.title, undefined, { numeric: true }),
+      recent: (a, b) => b.added - a.added,
+      read: (a, b) => ((progress[b.id] || {}).ts || 0) - ((progress[a.id] || {}).ts || 0),
+      size: (a, b) => b.size - a.size
+    };
+    return list.sort(by[S.sort]);
+  }
+
+  function render() {
+    // chips
+    const cats = ["All", ...new Set(books.map(b => b.category))];
+    $("#chips").innerHTML = cats.length > 2 ? cats.map(c => `<button class="chip ${c === S.cat ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("") : "";
+    // continue row
+    const cont = books.filter(b => progress[b.id] && pct(b) < 98).sort((a, b) => progress[b.id].ts - progress[a.id].ts).slice(0, 12);
+    const showCont = S.view === "all" && !S.q && S.cat === "All" && cont.length;
+    $("#continueWrap").classList.toggle("hidden", !showCont);
+    if (showCont) { $("#continueRow").innerHTML = cont.map(cardHTML).join(""); hydrate($("#continueRow")); }
+    // grid
+    const list = filtered();
+    $("#listTitle").textContent = { all: "All novels", reading: "Currently reading", fav: "Bookmarks" }[S.view];
+    $("#count").textContent = list.length + (list.length === 1 ? " novel" : " novels");
+    $("#grid").innerHTML = list.map(cardHTML).join("");
+    hydrate($("#grid"));
+    $("#hero").classList.toggle("hidden", S.view !== "all" || !!S.q);
+    $("#heroText").textContent = books.length ? `${books.length} novel${books.length > 1 ? "s" : ""} in your collection, ready to read.` : "Your personal collection of novels, ready to read.";
+    const empty = $("#empty");
+    if (!list.length) {
+      empty.classList.remove("hidden");
+      empty.innerHTML = !books.length
+        ? `<h2>No PDFs found yet</h2><p>Add your PDF novels to<br><code>${esc(root)}</code><br>then press the rescan button.</p>`
+        : S.view === "fav" ? "<h2>No bookmarks yet</h2><p>Tap the bookmark icon on any novel to save it here.</p>"
+        : S.view === "reading" ? "<h2>Nothing in progress</h2><p>Books you start reading will appear here.</p>"
+        : "<h2>No matches</h2><p>Try a different search or category.</p>";
+    } else empty.classList.add("hidden");
+  }
+
+  /* ---------- events: library ---------- */
+  function toggleFav(id) {
+    favs.has(id) ? favs.delete(id) : favs.add(id);
+    store.set("pl:fav", [...favs]);
+    toast(favs.has(id) ? "Added to bookmarks" : "Removed from bookmarks");
+  }
+  document.addEventListener("click", e => {
+    const fav = e.target.closest("[data-fav]");
+    if (fav) { e.stopPropagation(); toggleFav(fav.dataset.fav); render(); return; }
+    const card = e.target.closest(".card");
+    if (card && !card.closest("#modal")) openDetail(card.dataset.id);
+    const chip = e.target.closest("[data-cat]");
+    if (chip) { S.cat = chip.dataset.cat; render(); }
+  });
+  document.addEventListener("keydown", e => {
+    const card = e.target.closest && e.target.closest(".card");
+    if (card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openDetail(card.dataset.id); }
+  });
+  $("#tabs").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    S.view = b.dataset.view;
+    document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("active", x === b));
+    render();
+  };
+  $("#home").onclick = e => { e.preventDefault(); S.view = "all"; S.cat = "All"; S.q = ""; $("#q").value = ""; document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("active", x.dataset.view === "all")); render(); scrollTo(0, 0); };
+  $("#q").oninput = e => { S.q = e.target.value.trim(); render(); };
+  $("#sort").onchange = e => { S.sort = e.target.value; render(); };
+  $("#rescan").onclick = async () => { await load(); toast("Library refreshed"); };
+
+  /* ---------- detail modal ---------- */
+  function openDetail(id) {
+    const b = books.find(x => x.id === id); if (!b) return;
+    const p = progress[id], m = meta[id];
+    const modal = $("#modal");
+    modal.innerHTML = `<div class="sheet">
+      <button class="icon-btn close" aria-label="Close">✕</button>
+      <div class="cover"><img alt="" hidden><div class="fallback">${esc(b.title)}</div></div>
+      <div>
+        <h2>${esc(b.title)}</h2>
+        <dl>
+          <dt>Category</dt><dd>${esc(b.category)}</dd>
+          <dt>Pages</dt><dd>${m ? m.pages : "—"}</dd>
+          <dt>File size</dt><dd>${fmtSize(b.size)}</dd>
+          <dt>Added</dt><dd>${new Date(b.added * 1000).toLocaleDateString()}</dd>
+          <dt>Progress</dt><dd>${p ? `Page ${p.page} of ${p.total} (${pct(b)}%)` : "Not started"}</dd>
+        </dl>
+        <div class="actions">
+          <button class="btn primary" data-read>${p && pct(b) < 98 ? "Continue reading" : p ? "Read again" : "Start reading"}</button>
+          ${p && pct(b) < 98 ? '<button class="btn" data-restart>Start over</button>' : ""}
+          <button class="btn" data-bm>${favs.has(id) ? "Remove bookmark" : "Bookmark"}</button>
+          <a class="btn" data-dl href="${pdfUrl(b)}" download="${esc(b.id.split("/").pop())}">Download PDF</a>
+        </div>
+      </div></div>`;
+    modal.classList.remove("hidden");
+    const img = $("img", modal), fb = $(".fallback", modal);
+    const cached = store.get("pl:cover:" + b.id + ":" + b.added, null);
+    if (cached) { img.src = cached; img.hidden = false; fb.remove(); }
+    const close = () => modal.classList.add("hidden");
+    modal.onclick = e => { if (e.target === modal || e.target.closest(".close")) close(); };
+    $("[data-read]", modal).onclick = () => { close(); openReader(b, p && pct(b) < 98 ? p.page : 1); };
+    const rs = $("[data-restart]", modal); if (rs) rs.onclick = () => { close(); openReader(b, 1); };
+    $("[data-bm]", modal).onclick = () => { toggleFav(id); close(); render(); };
+    const dl = $("[data-dl]", modal);
+    dl.onclick = async e => {
+      const url = new URL(dl.href, location.href);
+      if (url.origin === location.origin) return;           // same-origin: normal download
+      e.preventDefault();
+      try {
+        toast("Downloading…");
+        const blob = await (await fetch(url)).blob();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = b.id.split("/").pop();
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      } catch { window.open(url, "_blank"); }
+    };
+    $(".btn.primary", modal).focus();
+  }
+
+  /* ---------- reader ---------- */
+  const FONTS = {
+    georgia:  ["Georgia", "Georgia, 'Times New Roman', serif"],
+    palatino: ["Palatino", "'Palatino Linotype', Palatino, 'Book Antiqua', serif"],
+    charter:  ["Charter", "Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif"],
+    times:    ["Times", "'Times New Roman', Times, serif"],
+    sans:     ["Sans", "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"],
+    lato:     ["Lato", "Lato, 'Segoe UI', Arial, sans-serif"],
+    nunito:   ["Nunito Sans", "'Nunito Sans', sans-serif"],
+    verdana:  ["Verdana", "Verdana, Geneva, sans-serif"],
+    mono:     ["Mono", "ui-monospace, Menlo, Consolas, 'Courier New', monospace"]
+  };
+  const TS_DEFAULT = { ff: "nunito", fs: 18, lh: 1.6, w: 930, al: "left" };
+  const R = {
+    doc: null, book: null, total: 0, cur: 1,
+    view: store.get("pl:view", "text"), zoom: store.get("pl:zoom", 1), mode: store.get("pl:mode", "light"),
+    ratio: 1.4, els: [], ts: Object.assign({}, TS_DEFAULT, store.get("pl:ts", {}))
+  };
+  const pagesEl = $("#pages"), textEl = $("#text"), inner = $("#tInner"), sentinel = $("#tSentinel");
+  const clamp = (n, a, b) => Math.min(Math.max(n, a), b);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  /* ===== Original PDF view (page by page, lazy) ===== */
+  function pageWidth() { return Math.max(240, Math.min(pagesEl.clientWidth - 24, 900) * R.zoom); }
+  function sizePages() {
+    const w = pageWidth();
+    R.els.forEach(el => { el.style.width = w + "px"; el.style.height = (w * (el._ratio || R.ratio)) + "px"; if (el._canvas) { el._canvas.remove(); el._canvas = null; } });
+    $("#zVal").textContent = Math.round(R.zoom * 100) + "%";
+  }
+  const pio = new IntersectionObserver(entries => {
+    entries.forEach(en => { en.isIntersecting ? renderPage(en.target) : unrenderPage(en.target); });
+  }, { root: pagesEl, rootMargin: "1400px 0px" });
+
+  async function renderPage(el) {
+    if (el._canvas || el._busy || !R.doc) return;
+    el._busy = true;
+    const doc = R.doc;
+    try {
+      const page = await doc.getPage(el._n);
+      if (doc !== R.doc) return;
+      const vp1 = page.getViewport({ scale: 1 });
+      el._ratio = vp1.height / vp1.width;
+      const w = pageWidth();
+      el.style.height = (w * el._ratio) + "px";
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const vp = page.getViewport({ scale: (w / vp1.width) * dpr });
+      const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+      const task = page.render({ canvasContext: c.getContext("2d"), viewport: vp });
+      el._task = task;
+      await task.promise;
+      if (!el.isConnected) return;
+      el._canvas = c; el.append(c);
+      const num = $(".num", el); if (num) num.hidden = true;
+    } catch (e) { /* cancelled */ }
+    finally { el._busy = false; el._task = null; }
+  }
+  function unrenderPage(el) {
+    if (el._task) { try { el._task.cancel(); } catch {} }
+    if (el._canvas) { el._canvas.remove(); el._canvas = null; const num = $(".num", el); if (num) num.hidden = false; }
+  }
+  async function buildPdf(page) {
+    const first = await R.doc.getPage(1); const v = first.getViewport({ scale: 1 }); R.ratio = v.height / v.width;
+    const frag = document.createDocumentFragment();
+    for (let i = 1; i <= R.total; i++) {
+      const el = document.createElement("div"); el.className = "page"; el._n = i;
+      el.innerHTML = `<div class="num">${i}</div>`;
+      frag.append(el); R.els.push(el);
+    }
+    pagesEl.append(frag);
+    sizePages();
+    R.els.forEach(el => pio.observe(el));
+    pdfGoTo(page);
+  }
+  function teardownPdf() {
+    R.els.forEach(el => { pio.unobserve(el); unrenderPage(el); });
+    pagesEl.innerHTML = ""; R.els = [];
+  }
+  function pdfGoTo(n) {
+    const el = R.els[clamp(n, 1, R.total) - 1]; if (!el) return;
+    pagesEl.scrollTop = el.offsetTop - 12;
+  }
+  function pdfCurrentPage() {
+    if (!R.els.length) return R.cur;
+    const top = pagesEl.scrollTop + pagesEl.clientHeight * .3;
+    let lo = 0, hi = R.els.length - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (R.els[mid].offsetTop <= top) lo = mid; else hi = mid - 1; }
+    return lo + 1;
+  }
+
+  /* ===== Text view: PDF text -> paragraphs, loaded lazily as you scroll ===== */
+  const T = { gen: 0 };
+  const END_RE = /[.!?…:"”’')\]]$/;
+  const median = a => { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y); return s[s.length >> 1]; };
+  const norm = t => t.toLowerCase().replace(/[0-9ivxlc]+/g, "").replace(/\s+/g, " ").trim();
+  const joinLine = (t, s) => (/[A-Za-z]-$/.test(t) && /^[a-z]/.test(s)) ? t.slice(0, -1) + s : t + " " + s;
+
+  function resetText() {
+    T.gen++;
+    Object.assign(T, { next: 1, lastPage: 0, busy: false, done: false, blocks: [], lastOpen: false, hist: {}, histN: 0, edges: new Set() });
+    inner.querySelectorAll("p, h2, .t-end, .t-more").forEach(e => e.remove());
+  }
+  function bodySize() {
+    if (T.histN < 3000) return 0;
+    let best = 0, n = -1;
+    for (const k in T.hist) if (T.hist[k] > n) { n = T.hist[k]; best = +k; }
+    return best;
+  }
+
+  async function extractPage(n, gen) {
+    const page = await R.doc.getPage(n);
+    const tc = await page.getTextContent();
+    if (gen !== T.gen) return null;
+
+    // 1. group text items into lines
+    const lines = []; let cur = null;
+    for (const it of tc.items) {
+      if (it.str === undefined) continue;
+      const h = it.height || Math.abs(it.transform[3]) || 10;
+      const x = it.transform[4], y = it.transform[5];
+      if (!it.str.trim()) { if (cur && it.str && !/\s$/.test(cur.text)) cur.text += " "; continue; }
+      if (!cur || Math.abs(y - cur.y) > Math.max(2, h * .45)) {
+        cur = { y, x, h, right: x, text: "" }; lines.push(cur);
+      }
+      if (cur.text && !/\s$/.test(cur.text) && !/^\s/.test(it.str) && x - cur.right > h * .15) cur.text += " ";
+      cur.text += it.str;
+      cur.x = Math.min(cur.x, x); cur.right = Math.max(cur.right, x + (it.width || 0));
+      const k = Math.round(h * 2) / 2; T.hist[k] = (T.hist[k] || 0) + it.str.length; T.histN += it.str.length;
+    }
+    lines.forEach(l => { l.text = l.text.replace(/\u00ad/g, "").replace(/\s+/g, " ").trim(); });
+    let ls = lines.filter(l => l.text);
+
+    // 2. drop page numbers and running headers/footers
+    const edgeNorms = new Set();
+    if (ls.length) { [ls[0], ls[ls.length - 1]].forEach(l => { const k = norm(l.text); if (k && l.text.length < 70) edgeNorms.add(k); }); }
+    const isFurniture = l => /^(page\s*)?[0-9]{1,4}$/i.test(l.text) || /^[ivxlc]{1,6}$/i.test(l.text) || (l.text.length < 70 && norm(l.text) && T.edges.has(norm(l.text)));
+    if (ls.length > 1 && isFurniture(ls[ls.length - 1])) ls.pop();
+    if (ls.length > 1 && isFurniture(ls[0])) ls.shift();
+    T.edges = edgeNorms;
+    if (!ls.length) return [];
+
+    // 3. page geometry
+    const dys = []; for (let i = 1; i < ls.length; i++) { const d = ls[i - 1].y - ls[i].y; if (d > 0) dys.push(d); }
+    const medDy = median(dys) || 14;
+    const left = median(ls.map(l => l.x).sort((a, b) => a - b).slice(0, Math.max(1, Math.ceil(ls.length * .5))));
+    const rights = ls.map(l => l.right).sort((a, b) => a - b);
+    const right = rights[Math.min(rights.length - 1, Math.floor(rights.length * .9))];
+    const width = Math.max(50, right - left);
+    const body = bodySize();
+    const bigFlags = ls.map(l => !!body && l.h > body * 1.25 && l.text.length < 80);
+    const useSize = bigFlags.filter(Boolean).length / ls.length <= .4;
+
+    // 4. lines -> blocks
+    const blocks = [];
+    let curB = null;
+    ls.forEach((l, i) => {
+      const prev = ls[i - 1];
+      const chap = l.text.length < 50 && (/^(chapter|part|book)\s+(\d+|[ivxlcdm]+|[a-z]+)\b/i.test(l.text) || /^(prologue|epilogue|interlude|foreword|preface|afterword)$/i.test(l.text));
+      const head = (useSize && bigFlags[i]) || chap;
+      if (head) {
+        if (curB && curB.type === "h") curB.text += "\n" + l.text;
+        else { curB = { type: "h", text: l.text, page: n }; blocks.push(curB); }
+        return;
+      }
+      let fresh = !curB || curB.type === "h";
+      let indented = false;
+      if (i === 0) indented = l.x - left > l.h * .8;
+      if (!fresh) {
+        const gap = prev.y - l.y;
+        indented = l.x - left > l.h * .8;
+        const prevEnds = END_RE.test(prev.text);
+        if (gap > medDy * 1.5) fresh = true;
+        else if (indented && prevEnds) fresh = true;
+        else if (prev.right < left + width * .7 && prevEnds) fresh = true;
+      }
+      if (fresh) { curB = { type: "p", text: l.text, page: n, indented: indented }; blocks.push(curB); }
+      else curB.text = joinLine(curB.text, l.text);
+    });
+    return blocks;
+  }
+
+  function appendBlocks(blocks, n) {
+    blocks.forEach((b, k) => {
+      const last = T.blocks[T.blocks.length - 1];
+      if (k === 0 && last && T.lastOpen && last.type === "p" && b.type === "p" && !b.indented) {
+        last.text = joinLine(last.text, b.text); last.el.textContent = last.text; return;
+      }
+      const el = document.createElement(b.type === "h" ? "h2" : "p");
+      el.dataset.page = n;
+      if (b.type === "h") b.text.split("\n").forEach((t, i) => { if (i) el.append(document.createElement("br")); el.append(t); });
+      else el.textContent = b.text;
+      inner.insertBefore(el, sentinel);
+      b.el = el; T.blocks.push(b);
+    });
+    const last = T.blocks[T.blocks.length - 1];
+    T.lastOpen = !!last && last.type === "p" && !END_RE.test(last.text);
+    T.lastPage = n;
+  }
+
+  async function loadMore(count) {
+    if (T.busy || T.done) return;
+    T.busy = true; const gen = T.gen;
+    try {
+      for (let i = 0; i < count && T.next <= R.total; i++) {
+        const n = T.next++;
+        const bl = await extractPage(n, gen);
+        if (gen !== T.gen) return;
+        appendBlocks(bl, n);
+      }
+      if (T.next > R.total) {
+        T.done = true;
+        const end = document.createElement("div"); end.className = "t-end"; end.textContent = "— The end —";
+        inner.insertBefore(end, sentinel);
+      }
+    } finally { if (gen === T.gen) T.busy = false; }
+    if (gen === T.gen && !T.done) { tio.unobserve(sentinel); tio.observe(sentinel); }
+  }
+  async function loadUntil(page) {
+    const gen = T.gen;
+    while (gen === T.gen && T.lastPage < page && !T.done) {
+      if (T.busy) { await sleep(40); continue; }
+      await loadMore(Math.min(8, page - T.lastPage));
+    }
+  }
+  const tio = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) loadMore(4); }, { root: textEl, rootMargin: "1600px 0px" });
+
+  function curBlockIndex() {
+    if (!T.blocks.length) return -1;
+    const top = textEl.scrollTop + textEl.clientHeight * .25;
+    let lo = 0, hi = T.blocks.length - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (T.blocks[mid].el.offsetTop <= top) lo = mid; else hi = mid - 1; }
+    return lo;
+  }
+  function textCurrentPage() { const i = curBlockIndex(); return i < 0 ? R.cur : T.blocks[i].page; }
+  function scrollTextToPage(n) {
+    const b = T.blocks.find(x => x.page >= n) || T.blocks[T.blocks.length - 1];
+    if (b) textEl.scrollTop = b.el.offsetTop - 24;
+  }
+  async function textGoTo(n) {
+    if (n > T.lastPage && !T.done) {
+      $("#loading").classList.remove("hidden"); $("#loading").textContent = "Loading…";
+      await loadUntil(n);
+      $("#loading").classList.add("hidden");
+    }
+    scrollTextToPage(n);
+  }
+  async function buildText(page) {
+    resetText(); applyTS();
+    await loadUntil(Math.min(R.total, Math.max(page + 1, 3)));
+    if (!T.blocks.length) await loadUntil(Math.min(R.total, 8));
+    if (!T.blocks.length) {
+      toast("No selectable text found — showing the original pages");
+      await showView("pdf", page); return;
+    }
+    scrollTextToPage(page);
+    tio.unobserve(sentinel); tio.observe(sentinel);
+    textEl.focus({ preventScroll: true });
+  }
+  function teardownText() { T.gen++; tio.unobserve(sentinel); inner.querySelectorAll("p, h2, .t-end").forEach(e => e.remove()); T.blocks = []; }
+
+  /* ===== reading settings ===== */
+  $("#fontList").innerHTML = Object.entries(FONTS).map(([k, [n, css]]) => `<button data-ff="${k}" style="font-family:${css}">${n}</button>`).join("");
+  function applyTS() {
+    const t = R.ts;
+    textEl.style.setProperty("--fs", t.fs + "px"); textEl.style.setProperty("--lh", t.lh);
+    textEl.style.setProperty("--ff", (FONTS[t.ff] || FONTS.georgia)[1]);
+    textEl.style.setProperty("--w", t.w + "px"); textEl.style.setProperty("--al", t.al);
+    inner.style.setProperty("--fs", t.fs + "px"); inner.style.setProperty("--lh", t.lh);
+    inner.style.setProperty("--ff", (FONTS[t.ff] || FONTS.georgia)[1]);
+    inner.style.setProperty("--w", t.w + "px"); inner.style.setProperty("--al", t.al);
+    $("#fsVal").textContent = t.fs + "px"; $("#fsRange").value = t.fs; $("#lhRange").value = t.lh; $("#wRange").value = t.w;
+    document.querySelectorAll("#fontList button").forEach(b => b.classList.toggle("active", b.dataset.ff === t.ff));
+    document.querySelectorAll("#alSeg button").forEach(b => b.classList.toggle("active", b.dataset.al === t.al));
+    store.set("pl:ts", t);
+  }
+  function anchored(fn) {
+    const i = curBlockIndex(), b = T.blocks[i];
+    const delta = b ? textEl.scrollTop - b.el.offsetTop : 0;
+    fn();
+    if (b) textEl.scrollTop = b.el.offsetTop + delta;
+  }
+  function changeTS(patch) { anchored(() => { Object.assign(R.ts, patch); applyTS(); }); }
+  $("#fontList").onclick = e => { const b = e.target.closest("button"); if (b) changeTS({ ff: b.dataset.ff }); };
+  $("#fsRange").oninput = e => changeTS({ fs: +e.target.value });
+  $("#fsDown").onclick = () => changeTS({ fs: clamp(R.ts.fs - 1, 14, 40) });
+  $("#fsUp").onclick = () => changeTS({ fs: clamp(R.ts.fs + 1, 14, 40) });
+  $("#lhRange").oninput = e => changeTS({ lh: +e.target.value });
+  $("#wRange").oninput = e => changeTS({ w: +e.target.value });
+  $("#alSeg").onclick = e => { const b = e.target.closest("button"); if (b) changeTS({ al: b.dataset.al }); };
+  $("#tsReset").onclick = () => changeTS(TS_DEFAULT);
+  $("#aaBtn").onclick = e => { e.stopPropagation(); $("#settings").classList.toggle("hidden"); };
+  $("#showBar").onclick = e => {
+    e.stopPropagation();
+    $("#reader").classList.remove("toolbar-hidden");
+    $("#settings").classList.remove("hidden");
+  };
+  document.addEventListener("click", e => { if (!e.target.closest("#settings, #aaBtn, #showBar")) $("#settings").classList.add("hidden"); });
+
+  /* ===== reader shell ===== */
+  async function openReader(b, startPage = 1) {
+    R.book = b; R.cur = startPage; $("#rTitle").textContent = b.title;
+    $("#reader").classList.remove("hidden"); document.body.style.overflow = "hidden";
+    $("#reader").classList.remove("toolbar-hidden");
+    $("#loading").classList.remove("hidden"); $("#loading").textContent = "Opening book…";
+    $("#settings").classList.add("hidden");
+    setMode(R.mode); updateRFav();
+    try {
+      R.doc = await pdfjsLib.getDocument(pdfUrl(b)).promise;
+      R.total = R.doc.numPages;
+      meta[b.id] = { pages: R.total }; store.set("pl:meta", meta);
+      $("#rTotal").textContent = R.total; $("#rPage").max = R.total;
+      await showView(R.view, clamp(startPage, 1, R.total));
+    } catch (err) {
+      $("#loading").textContent = "Could not open this PDF. (pdf.js is loaded from a CDN — check your internet connection.)";
+    }
+  }
+  async function showView(v, page) {
+    teardownPdf(); teardownText();
+    R.view = v; store.set("pl:view", v);
+    $("#reader").dataset.view = v;
+    pagesEl.classList.toggle("hidden", v !== "pdf"); textEl.classList.toggle("hidden", v !== "text");
+    document.querySelectorAll("#views button").forEach(x => x.classList.toggle("active", x.dataset.v === v));
+    $("#loading").classList.remove("hidden"); $("#loading").textContent = "Preparing text…";
+    if (v === "pdf") await buildPdf(page); else await buildText(page);
+    if (R.view === v) { $("#loading").classList.add("hidden"); R.cur = page; updateUI(); saveProgress(); }
+  }
+  function closeReader() {
+    saveProgress();
+    teardownPdf(); teardownText();
+    if (R.doc) { R.doc.destroy(); R.doc = null; }
+    $("#settings").classList.add("hidden");
+    $("#reader").classList.add("hidden"); document.body.style.overflow = "";
+    render();
+  }
+  function goTo(n) {
+    n = clamp(n, 1, R.total); R.cur = n; updateUI();
+    if (R.view === "pdf") pdfGoTo(n); else textGoTo(n);
+  }
+  let raf = 0, saveT = 0;
+  function onScroll(event) {
+    $("#reader").classList.toggle("toolbar-hidden", event.currentTarget.scrollTop > 4);
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      R.cur = R.view === "pdf" ? pdfCurrentPage() : textCurrentPage();
+      updateUI();
+      clearTimeout(saveT); saveT = setTimeout(saveProgress, 600);
+    });
+  }
+  function updateUI() {
+    if (document.activeElement !== $("#rPage")) $("#rPage").value = R.cur;
+  }
+  function saveProgress(onUnload = false) {
+    if (!R.book || !R.total) return;
+    if (onUnload) R.cur = R.view === "pdf" ? pdfCurrentPage() : textCurrentPage();
+    const state = { book: R.book.id, page: R.cur, total: R.total, ts: Date.now() };
+    progress[R.book.id] = { page: R.cur, total: R.total, ts: state.ts };
+    store.set("pl:progress", progress);
+    const body = JSON.stringify(state);
+    if (onUnload && navigator.sendBeacon) {
+      if (!navigator.sendBeacon("/api/state", new Blob([body], { type: "application/json" }))) {
+        console.error("Could not queue reading state for saving");
+      }
+      return;
+    }
+    fetch("/api/state", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+      keepalive: true
+    }).then(response => {
+      if (!response.ok) throw new Error("Server returned " + response.status);
+    }).catch(error => console.error("Could not save reading state:", error));
+  }
+  function setMode(m) {
+    R.mode = m; store.set("pl:mode", m);
+    $("#reader").dataset.mode = m;
+    document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("active", b.dataset.m === m));
+  }
+  function setZoom(z) {
+    R.zoom = clamp(Math.round(z * 10) / 10, .5, 2.5); store.set("pl:zoom", R.zoom);
+    const c = R.cur; sizePages(); pdfGoTo(c);
+  }
+  function updateRFav() { $("#rFav").style.color = (R.book && favs.has(R.book.id)) ? "var(--accent-2)" : ""; }
+
+  pagesEl.addEventListener("scroll", onScroll, { passive: true });
+  textEl.addEventListener("scroll", onScroll, { passive: true });
+  $("#rBack").onclick = closeReader;
+  $("#rPage").onchange = e => goTo(parseInt(e.target.value, 10) || 1);
+  $("#views").onclick = e => { const b = e.target.closest("button"); if (!b || b.dataset.v === R.view) return; saveProgress(); showView(b.dataset.v, R.cur); };
+  $("#zIn").onclick = () => setZoom(R.zoom + .1);
+  $("#zOut").onclick = () => setZoom(R.zoom - .1);
+  $("#modes").onclick = e => { const b = e.target.closest("button"); if (b) setMode(b.dataset.m); };
+  $("#rFav").onclick = () => { toggleFav(R.book.id); updateRFav(); };
+  window.addEventListener("resize", () => {
+    if ($("#reader").classList.contains("hidden") || R.view !== "pdf") return;
+    const c = R.cur; sizePages(); pdfGoTo(c);
+  });
+  window.addEventListener("beforeunload", () => saveProgress(true));
+  document.addEventListener("keydown", e => {
+    if ($("#reader").classList.contains("hidden")) { if (e.key === "Escape") $("#modal").classList.add("hidden"); return; }
+    if (e.target.tagName === "INPUT") return;
+    if (e.key === "Escape") { if (!$("#settings").classList.contains("hidden")) $("#settings").classList.add("hidden"); else closeReader(); }
+    else if (R.view === "pdf" && e.key === "ArrowRight") { goTo(R.cur + 1); e.preventDefault(); }
+    else if (R.view === "pdf" && e.key === "ArrowLeft") { goTo(R.cur - 1); e.preventDefault(); }
+    else if (e.key === "+" || e.key === "=") { R.view === "pdf" ? setZoom(R.zoom + .1) : changeTS({ fs: clamp(R.ts.fs + 1, 14, 40) }); }
+    else if (e.key === "-") { R.view === "pdf" ? setZoom(R.zoom - .1) : changeTS({ fs: clamp(R.ts.fs - 1, 14, 40) }); }
+  });
+
+  load().catch(() => { $("#empty").classList.remove("hidden"); $("#empty").innerHTML = "<h2>Can't reach the server</h2><p>Start it with <code>python server.py</code> and open the address it prints.</p>"; });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+node_modules
+.vercel
+.env*
+reading_state.json

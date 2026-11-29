@@ -1,0 +1,10 @@
+{
+  "outputDirectory": "public",
+  "buildCommand": null,
+  "installCommand": null,
+  "rewrites": [{ "source": "/api/novels", "destination": "/library.json" }],
+  "headers": [
+    { "source": "/library.json", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/config.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+  ]
+}
