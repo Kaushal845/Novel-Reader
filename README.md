@@ -9,15 +9,19 @@
 
 > **Privacy / copyright:** the site and the PDF links are reachable by anyone who has them. Don't share the URL, and only host books you have the right to.
 
-## What to do now (your books are already in Blob → `book/`)
+## Deploying (your books are already in Blob → `book/`)
 
-1. **Put these files in your GitHub repo**, replacing the old ones, then commit and push:
-   - new: `api/novels.js`, `package.json`
-   - replaced: `vercel.json`, `public/index.html`, `public/config.js`
-   - delete: `public/library.json` and the `uploader/` folder, which are no longer needed
-2. Vercel redeploys on its own. In **Project → Storage**, make sure both stores are connected to the project: the **Blob** store (gives `BLOB_STORE_ID`) and the **Upstash Redis** store.
-3. **Check it works:** open `https://YOUR-PROJECT.vercel.app/api/novels`. You should see JSON listing your books with `url` links. Then open the site itself.
-4. **Import your old reading positions** (once):
+The repository layout matters to Vercel:
+
+- `public/index.html` and `public/config.js` are the static site.
+- `api/novels.js` and `api/state.js` are serverless functions, exposed at `/api/novels` and `/api/state`.
+- `package.json` and `vercel.json` stay at the repository root.
+
+Push these files to GitHub and let Vercel redeploy. In **Project → Storage**, make sure both stores are connected to the project: the **Blob** store (which provides `BLOB_STORE_ID`) and the **Upstash Redis** store.
+
+**Check the deployment:** open `https://YOUR-PROJECT.vercel.app/api/novels`. It should return JSON listing your books with `url` links, not a 404. Then open the site itself.
+
+To import old reading positions (once):
    ```
    python import_state.py https://YOUR-PROJECT.vercel.app reading_state.json
    ```
@@ -33,7 +37,8 @@ Upload the PDF into the `book` folder (or a subfolder like `book/Fantasy/`, whic
 - Free limits: about 1 GB storage and 10 GB transfer a month, a hard cap that is never charged. Check Storage usage in Vercel.
 
 ## Troubleshooting
-- **`/api/novels` returns an error:** the message says why. Usually the Blob store isn't connected to the project (no `BLOB_STORE_ID`), or the project wasn't redeployed after connecting it.
+- **`/api/novels` returns 404:** confirm `api/novels.js` is in the deployed repository root's `api/` folder, then redeploy.
+- **`/api/novels` returns an error:** check that the Blob store is connected to this Vercel project and redeploy after connecting it.
 - **`/api/novels` shows an empty list:** the folder name doesn't match. Check the exact name in the Blob dashboard and set `BLOB_PREFIX`.
 - **A book won't open:** DevTools → Network → click the PDF request. If it's a CORS error, tell me and I'll route PDFs through your site.
 - **Progress doesn't sync:** check the Upstash env vars exist, then redeploy.

@@ -376,8 +376,16 @@ select {
   /* ---------- data ---------- */
   async function load() {
     const [r, stateResponse] = await Promise.all([fetch(LIBRARY_URL, { cache: "no-store" }), fetch("/api/state", { cache: "no-store" })]);
-    if (!r.ok || !stateResponse.ok) throw new Error("Could not load library or reading state");
+    if (!r.ok) {
+      const detail = (await r.text()).trim();
+      throw new Error(`Library API returned HTTP ${r.status}${detail ? ": " + detail : ""}`);
+    }
+    if (!stateResponse.ok) {
+      const detail = (await stateResponse.text()).trim();
+      throw new Error(`Reading-state API returned HTTP ${stateResponse.status}${detail ? ": " + detail : ""}`);
+    }
     const [j, state] = await Promise.all([r.json(), stateResponse.json()]);
+    if (!j || !Array.isArray(j.books)) throw new Error("Library API returned invalid data");
     books = j.books; root = j.root;
     if (state && state.books && typeof state.books === "object") {
       books.forEach(book => {
@@ -975,7 +983,18 @@ select {
     else if (e.key === "-") { R.view === "pdf" ? setZoom(R.zoom - .1) : changeTS({ fs: clamp(R.ts.fs - 1, 14, 40) }); }
   });
 
-  load().catch(() => { $("#empty").classList.remove("hidden"); $("#empty").innerHTML = "<h2>Can't reach the server</h2><p>Start it with <code>python server.py</code> and open the address it prints.</p>"; });
+  load().catch(error => {
+    const empty = $("#empty");
+    empty.classList.remove("hidden");
+    empty.replaceChildren();
+    const heading = document.createElement("h2");
+    heading.textContent = "Could not load the library";
+    const message = document.createElement("p");
+    message.textContent = error instanceof Error ? error.message : "The request failed.";
+    const hint = document.createElement("p");
+    hint.textContent = "Check that Vercel deployed /api/novels and that the Blob store is connected, then refresh.";
+    empty.append(heading, message, hint);
+  });
 })();
 </script>
 </body>
